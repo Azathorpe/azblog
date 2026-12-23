@@ -51,6 +51,30 @@ public class User {
                 ", lastLoginIn=" + lastLoginIn;
     }
 
+    public static User getFromWeb(HttpServletRequest req) {
+        // 使用前提:
+        // req里面所有Par都是和字段名(or 设置了Column的名)相同
+        User res = new User();
+        try {
+            Field[] declaredFields = User.class.getDeclaredFields();
+            for (Field field : declaredFields) {
+                String fieldName = field.getName();
+                if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
+                    fieldName = field.getAnnotation(Column.class).name();
+
+                String col = req.getParameter(fieldName);
+                String setterName =
+                        "set" + Character.toUpperCase(field.getName().charAt(0)) + field.getName().substring(1);
+                Method setterMethod = User.class.getMethod(setterName, field.getType());
+                setterMethod.invoke(res, col);
+            }
+        } catch (InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+
+        return res;
+    }
+
     public long getUserid() {
         return userid;
     }
