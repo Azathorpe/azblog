@@ -1,11 +1,13 @@
 package com.azathorpe.blog.entity.vo;
 
+import com.azathorpe.blog.entity.FastParse;
+import com.azathorpe.blog.entity.User;
 import com.azathorpe.blog.utils.anno.Column;
 import com.azathorpe.blog.utils.anno.Id;
 
 import java.sql.Timestamp;
 
-public class UserVO {
+public class UserVO extends FastParse<UserVO> {
     int userId;
     String username;
     String email;
@@ -15,9 +17,11 @@ public class UserVO {
     Timestamp lastLoginIn;
 
     public UserVO() {
+        super(UserVO.class);
     }
 
     public UserVO(int userId, String username, String email, String phone, int gender, Timestamp createTime, Timestamp lastLoginIn) {
+        super(UserVO.class);
         this.userId = userId;
         this.username = username;
         this.email = email;
