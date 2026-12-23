@@ -1,6 +1,7 @@
 package com.azathorpe.blog.controller;
 
 import com.azathorpe.blog.entity.User;
+import com.azathorpe.blog.entity.Users;
 import com.azathorpe.blog.entity.dto.UserDTO;
 import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.service.UserService;
@@ -42,7 +43,8 @@ public class UserController extends AzServlet {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter out = resp.getWriter();
-            userService.getAllUser().forEach((E) -> out.println(E.simpleView()));
+            Users users = new Users(userService.getAllUser());
+            out.print(users.simpleView());
             out.close();
         }
     }

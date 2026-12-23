@@ -8,6 +8,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
 public abstract class FastParse<T> {
     private final Class<T> entityClass;
@@ -46,28 +47,27 @@ public abstract class FastParse<T> {
         }
     }
 
-    public String simpleView() {
+    public String simpleView(int tab) {
         try {
             Field[] declaredFields = entityClass.getDeclaredFields();
             StringBuilder sb = new StringBuilder();
             for (Field field : declaredFields) {
-                // FIXME: 这里有BUG
                 if (Collection.class.isAssignableFrom(field.getType())) {
                     // 如果是数组之类的?
                     // 那就-r 递归调用?
-                    //TODO: 这里可以试试
                     Object value = field.get(this);
-                    sb.append(field.getName()).append(" = {</br>");
+                    sb.append(field.getName()).append(" = {<br/>");
                     if (value instanceof List<?>) {
                         for (Object o : (List<?>) value) {
+                            sb.append(indent(tab));
                             if (o instanceof FastParse<?>) {
-                                sb.append(((FastParse<?>) o).simpleView());
+                                sb.append(((FastParse<?>) o).simpleView(tab + 1)).append("<br/>");
                             } else {
-                                sb.append(o.toString()).append("</br>");
+                                sb.append(o.toString()).append("<br/>");
                             }
                         }
                     }
-                    sb.append("}</br>");
+                    sb.append("}<br/>");
                 } else {
                     String fieldName = field.getName();
                     if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
@@ -75,19 +75,25 @@ public abstract class FastParse<T> {
                     String getterName = "get" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
                     Method getterMethod = entityClass.getMethod(getterName);
                     Object invoked = getterMethod.invoke(this);
+                    sb.append(indent(tab));
                     if (invoked == null)
-                        sb.append(fieldName).append(" = ").append("null").append("</br>");
+                        sb.append(fieldName).append(" = ").append("null").append("<br/>");
                     else
-                        sb.append(fieldName).append(" = ").append(invoked).append("</br>");
+                        sb.append(fieldName).append(" = ").append(invoked).append("<br/>");
                 }
             }
             return sb.toString();
-        } catch (InvocationTargetException e) {
-            throw new RuntimeException(e);
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalAccessException e) {
+        } catch (InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public String simpleView() {
+        return simpleView(0);
+    }
+
+    private static String indent(int tab) {
+        return "&nbsp;&nbsp;&nbsp;&nbsp;".repeat(tab);
+        // 想用中文全角宽度可用 "&emsp;".repeat(tab)
     }
 }
