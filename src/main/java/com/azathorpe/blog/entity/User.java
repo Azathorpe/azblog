@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 import java.sql.Timestamp;
 
 @Entity(schema = "user")
-public class User {
+public class User extends FastParse<User> {
     @Id
     @Column(name = "userid")
     long userid;
@@ -46,16 +46,16 @@ public class User {
         this.lastLoginIn = lastLoginIn;
     }
 
-    public String simpleView() {
-        return "userid=" + userid +
-                ", username=" + username +
-                ", password=" + password +
-                ", email=" + email +
-                ", phone=" + phone +
-                ", gender=" + gender +
-                ", createTime=" + createTime +
-                ", lastLoginIn=" + lastLoginIn;
-    }
+//    public String simpleView() {
+//        return "userid=" + userid +
+//                ", username=" + username +
+//                ", password=" + password +
+//                ", email=" + email +
+//                ", phone=" + phone +
+//                ", gender=" + gender +
+//                ", createTime=" + createTime +
+//                ", lastLoginIn=" + lastLoginIn;
+//    }
 
     public long getUserid() {
         return userid;
