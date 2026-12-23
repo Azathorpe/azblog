@@ -4,6 +4,10 @@ import com.azathorpe.blog.utils.anno.Column;
 import com.azathorpe.blog.utils.anno.Entity;
 import com.azathorpe.blog.utils.anno.Id;
 
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.sql.Timestamp;
 
 @Entity(schema = "user")
@@ -63,10 +67,17 @@ public class User {
                     fieldName = field.getAnnotation(Column.class).name();
 
                 String col = req.getParameter(fieldName);
+                if (col == null || col.isEmpty())
+                    continue;
                 String setterName =
                         "set" + Character.toUpperCase(field.getName().charAt(0)) + field.getName().substring(1);
                 Method setterMethod = User.class.getMethod(setterName, field.getType());
-                setterMethod.invoke(res, col);
+                // FIXME: 可能会出问题 多review
+                // 问题: 只做了int的适配, 有其他可能么?
+                if (field.getType() == int.class)
+                    setterMethod.invoke(res, Integer.parseInt(col));
+                else
+                    setterMethod.invoke(res, field.getType().cast(col));
             }
         } catch (InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
             throw new RuntimeException(e);
