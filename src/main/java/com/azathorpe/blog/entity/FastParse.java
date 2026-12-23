@@ -52,10 +52,22 @@ public abstract class FastParse<T> {
             StringBuilder sb = new StringBuilder();
             for (Field field : declaredFields) {
                 // FIXME: 这里有BUG
-                if (field.getType().isInstance(Collection.class)) {
+                if (Collection.class.isAssignableFrom(field.getType())) {
                     // 如果是数组之类的?
                     // 那就-r 递归调用?
                     //TODO: 这里可以试试
+                    Object value = field.get(this);
+                    sb.append(field.getName()).append(" = {</br>");
+                    if (value instanceof List<?>) {
+                        for (Object o : (List<?>) value) {
+                            if (o instanceof FastParse<?>) {
+                                sb.append(((FastParse<?>) o).simpleView());
+                            } else {
+                                sb.append(o.toString()).append("</br>");
+                            }
+                        }
+                    }
+                    sb.append("}</br>");
                 } else {
                     String fieldName = field.getName();
                     if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
@@ -63,7 +75,10 @@ public abstract class FastParse<T> {
                     String getterName = "get" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
                     Method getterMethod = entityClass.getMethod(getterName);
                     Object invoked = getterMethod.invoke(this);
-                    sb.append(fieldName).append(" = ").append(invoked.toString()).append("</br>");
+                    if (invoked == null)
+                        sb.append(fieldName).append(" = ").append("null").append("</br>");
+                    else
+                        sb.append(fieldName).append(" = ").append(invoked).append("</br>");
                 }
             }
             return sb.toString();
