@@ -196,7 +196,7 @@ public abstract class Repository<T, E> implements IRepository {
     /**
      * 通过resultSet获取单个条目 以实例化对象返回
      */
-    private T instance(ResultSet resultSet)
+    public T instance(ResultSet resultSet)
             throws SQLException, NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
         if (resultSet.next()) {
             T entity = entityClass.getDeclaredConstructor().newInstance();
@@ -220,7 +220,7 @@ public abstract class Repository<T, E> implements IRepository {
      *
      * @return
      */
-    private String getSchemaName() {
+    public String getSchemaName() {
         Entity entityAnnotation = entityClass.getAnnotation(Entity.class);
         if (entityAnnotation != null) {
             return entityAnnotation.schema();
@@ -228,7 +228,7 @@ public abstract class Repository<T, E> implements IRepository {
         return entityClass.getSimpleName().toLowerCase();
     }
 
-    private Field getId() {
+    public Field getId() {
         Field[] declaredFields = entityClass.getDeclaredFields();
         for (Field field : declaredFields)
             if (field.isAnnotationPresent(Id.class))
