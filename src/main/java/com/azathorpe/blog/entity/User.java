@@ -40,6 +40,17 @@ public class User {
         this.lastLoginIn = lastLoginIn;
     }
 
+    public String simpleView() {
+        return "userid=" + userid +
+                ", username=" + username +
+                ", password=" + password +
+                ", email=" + email +
+                ", phone=" + phone +
+                ", gender=" + gender +
+                ", createTime=" + createTime +
+                ", lastLoginIn=" + lastLoginIn;
+    }
+
     public long getUserid() {
         return userid;
     }
