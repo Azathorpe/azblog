@@ -1,8 +1,9 @@
 package com.azathorpe.blog.entity.dto;
 
+import com.azathorpe.blog.entity.FastParse;
 import com.azathorpe.blog.utils.anno.Column;
 
-public class UserDTO {
+public class UserDTO extends FastParse<UserDTO> {
     String username;
     String password;
     String email;
@@ -10,9 +11,11 @@ public class UserDTO {
     int gender;
 
     public UserDTO() {
+        super(UserDTO.class);
     }
 
     public UserDTO(String username, String password, String email, String phone, int gender) {
+        super(UserDTO.class);
         this.username = username;
         this.password = password;
         this.email = email;

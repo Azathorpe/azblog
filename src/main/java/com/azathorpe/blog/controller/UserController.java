@@ -1,7 +1,11 @@
 package com.azathorpe.blog.controller;
 
+import com.azathorpe.blog.entity.User;
+import com.azathorpe.blog.entity.dto.UserDTO;
+import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.service.UserService;
 import com.azathorpe.blog.utils.AzServlet;
+import com.azathorpe.blog.utils.Result;
 import com.azathorpe.blog.utils.Route;
 import com.azathorpe.blog.utils.anno.RoutePath;
 import com.azathorpe.blog.utils.anno.web.GET;
@@ -38,7 +42,65 @@ public class UserController extends AzServlet {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter out = resp.getWriter();
-            userService.getAllUser().forEach(out::println);
+            userService.getAllUser().forEach((E) -> out.println(E.simpleView()));
+            out.close();
+        }
+    }
+
+
+    @GET
+    @RoutePath(path = "/getUserById")
+    class GetUserById implements Route {
+        @Override
+        public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            String userid = req.getParameter("userid");
+
+            System.out.println(userid);
+
+            Result<User> userById = userService.getUserById(Integer.parseInt(userid));
+            PrintWriter out = resp.getWriter();
+            if (userById.isStatue()) {
+                out.println(userById.getObj());
+            } else {
+                // TODO: impl here
+                out.println("no");
+            }
+            out.close();
+        }
+    }
+
+    @GET
+    @RoutePath(path = "/getUserByName")
+    class GetUserByName implements Route {
+        @Override
+        public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            String userid = req.getParameter("username");
+
+            Result<User> userById = userService.getUserByName(userid);
+            PrintWriter out = resp.getWriter();
+            if (userById.isStatue()) {
+                out.println(userById.getObj());
+            } else {
+                // TODO: impl here
+                out.println("no");
+            }
+            out.close();
+        }
+    }
+
+    @POST
+    @RoutePath(path = "/register")
+    class RegisterUser implements Route {
+        @Override
+        public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            // FIXME?  如果这里可以一键解析就好了 :(
+            // 提交: 83f91cf2 尝试实现了这个部分
+
+            //FIXME:
+            UserDTO fromWeb = new UserDTO();
+            fromWeb.getFromWeb(req);
+            PrintWriter out = resp.getWriter();
+            out.println(fromWeb.simpleView());
             out.close();
         }
     }
