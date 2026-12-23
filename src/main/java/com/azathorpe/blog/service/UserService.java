@@ -2,14 +2,26 @@ package com.azathorpe.blog.service;
 
 import com.azathorpe.blog.entity.User;
 import com.azathorpe.blog.repository.UserRepository;
+import com.azathorpe.blog.utils.Result;
 
 import java.util.List;
+import java.util.Optional;
 
 public class UserService {
 
     UserRepository userRepository = new UserRepository();
 
-    public List<User> getAllUser(){
+    public List<User> getAllUser() {
         return userRepository.findAll();
+    }
+
+    public Result<User> getUserById(int id) {
+        Optional<User> byId = userRepository.findById(id);
+        return byId.map(Result::ok).orElseGet(Result::fail);
+    }
+
+    public Result<User> getUserByName(String username) {
+        Optional<User> userByUsername = userRepository.findUserByUsername(username);
+        return userByUsername.map(Result::ok).orElseGet(Result::fail);
     }
 }
