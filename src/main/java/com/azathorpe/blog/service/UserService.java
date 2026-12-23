@@ -1,6 +1,8 @@
 package com.azathorpe.blog.service;
 
 import com.azathorpe.blog.entity.User;
+import com.azathorpe.blog.entity.dto.UserDTO;
+import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.repository.UserRepository;
 import com.azathorpe.blog.utils.Result;
 
@@ -23,5 +25,10 @@ public class UserService {
     public Result<User> getUserByName(String username) {
         Optional<User> userByUsername = userRepository.findUserByUsername(username);
         return userByUsername.map(Result::ok).orElseGet(Result::fail);
+    }
+
+    public Result<UserVO> registerUser(UserDTO user){
+        //TODO: impl
+        return null;
     }
 }
