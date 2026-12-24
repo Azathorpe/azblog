@@ -232,10 +232,12 @@ public abstract class Repository<T, E> implements IRepository {
             sql += column.substring(0, column.length() - 2);
             sql += "WHERE " + getId().getName() + " = ?";
 
+            //TODO: log?
             System.out.println(sql);
             System.out.println(values);
+            values.add(id);
 
-            return executeUpdate(sql, values, id) > 0;
+            return executeUpdate(sql, values.toArray()) > 0;
         } catch (InvocationTargetException | NoSuchMethodException | IllegalAccessException | SQLException e) {
             throw new RuntimeException(e);
         }
