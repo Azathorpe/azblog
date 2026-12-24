@@ -34,6 +34,7 @@ public class User extends FastParse<User> {
 
     public User() {
         super(User.class);
+        setCreateTime();
     }
 
     public User(int userid, String username, String password, String email, String phone, int gender, Timestamp createTime, Timestamp lastLoginIn) {
@@ -56,6 +57,10 @@ public class User extends FastParse<User> {
         this.phone = user.getPhone();
         this.gender = user.getGender();
 
+        setCreateTime();
+    }
+
+    public void setCreateTime() {
         // create time
         this.createTime = Timestamp.from(Instant.now());
     }
