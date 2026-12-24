@@ -51,17 +51,24 @@ public abstract class Repository<T, E> implements IRepository {
      */
     public List<T> findAll() {
         try (ResultSet resultSet = executeQuery("SELECT * FROM " + getSchemaName())) {
-            List<T> entities = new ArrayList<>();
-            while (true) {
-                T instance = instance(resultSet);
-                if (instance == null)
-                    break;
-                entities.add(instance);
-            }
-            return entities;
+            return parseAll(resultSet);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * 利用ResultSet解析所有 T
+     */
+    public List<T> parseAll(ResultSet resultSet) throws SQLException, InvocationTargetException, NoSuchMethodException, InstantiationException, IllegalAccessException {
+        List<T> entities = new ArrayList<>();
+        while (true) {
+            T instance = instance(resultSet);
+            if (instance == null)
+                break;
+            entities.add(instance);
+        }
+        return entities;
     }
 
     /**
