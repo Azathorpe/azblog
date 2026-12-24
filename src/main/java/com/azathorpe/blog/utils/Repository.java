@@ -130,8 +130,8 @@ public abstract class Repository<T, E> implements IRepository {
                 if (f.getAnnotation(Id.class) != null)
                     continue;
                 String fieldName = f.getName();
-                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty())
-                    fieldName = f.getAnnotation(Column.class).name();
+//                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty())
+//                    fieldName = f.getAnnotation(Column.class).name();
                 String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
                 Method getterMethod = entityClass.getMethod(getterName);
                 Object val = getterMethod.invoke(entity);
@@ -171,8 +171,8 @@ public abstract class Repository<T, E> implements IRepository {
                 if (f.getAnnotation(Id.class) != null)
                     continue;
                 String fieldName = f.getName();
-                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty())
-                    fieldName = f.getAnnotation(Column.class).name();
+//                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty())
+//                    fieldName = f.getAnnotation(Column.class).name();
                 String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
                 Method getterMethod = entityClass.getMethod(getterName);
                 Object val = getterMethod.invoke(entity);
@@ -217,17 +217,17 @@ public abstract class Repository<T, E> implements IRepository {
                 if (f.getAnnotation(Id.class) != null)
                     continue;
                 String fieldName = f.getName();
-                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty()) {
-                    fieldName = f.getAnnotation(Column.class).name();
-                } else {
-                    String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
-                    Method getterMethod = entityClass.getMethod(getterName);
-                    Object val = getterMethod.invoke(entity);
+//                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty()) {
+//                    fieldName = f.getAnnotation(Column.class).name();
+//                } else {
+                String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+                Method getterMethod = entityClass.getMethod(getterName);
+                Object val = getterMethod.invoke(entity);
 
-                    // 获取所有值
-                    values.add(val);
-                    column.append(f.getName()).append(" = ? , ");
-                }
+                // 获取所有值
+                values.add(val);
+                column.append(f.getName()).append(" = ? , ");
+//                }
             }
             sql += column.substring(0, column.length() - 2);
             sql += "WHERE " + getId().getName() + " = ?";
@@ -252,8 +252,8 @@ public abstract class Repository<T, E> implements IRepository {
             T entity = entityClass.getDeclaredConstructor().newInstance();
             for (Field field : entityClass.getDeclaredFields()) {
                 String fieldName = field.getName();
-                if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
-                    fieldName = field.getAnnotation(Column.class).name();
+//                if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
+//                    fieldName = field.getAnnotation(Column.class).name();
                 String setterName =
                         "set" + Character.toUpperCase(field.getName().charAt(0)) + field.getName().substring(1);
                 Method setterMethod = entityClass.getMethod(setterName, field.getType());
