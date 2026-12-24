@@ -15,10 +15,11 @@ public class UserRepository extends Repository<User, Integer> {
         super(User.class);
     }
 
-    public Optional<User> findUserByUsername(String username) {
+    public List<User> findUserByUsername(String username) {
         try {
-            // FIXME: 这里可以实现? 找字段? 匹配?
-            return Optional.ofNullable(instance(executeQuery("SELECT * FROM " + getSchemaName() + " WHERE username = ?", username)));
+            // TODO: 这里可以实现? 找字段? 匹配?
+            return parseAll(executeQuery("SELECT * FROM " + getSchemaName() + " WHERE username = '" + username + "';"));
+//            return Optional.ofNullable(instance(executeQuery("SELECT * FROM " + getSchemaName() + " WHERE username = ?", username)));
         } catch (SQLException | NoSuchMethodException | InvocationTargetException | InstantiationException |
                  IllegalAccessException e) {
             throw new RuntimeException(e);

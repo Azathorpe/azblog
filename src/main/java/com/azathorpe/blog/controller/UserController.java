@@ -4,6 +4,7 @@ import com.azathorpe.blog.entity.User;
 import com.azathorpe.blog.entity.Users;
 import com.azathorpe.blog.entity.Userss;
 import com.azathorpe.blog.entity.dto.UserDTO;
+import com.azathorpe.blog.entity.dto.UserLoginIn;
 import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.service.UserService;
 import com.azathorpe.blog.utils.AzServlet;
@@ -21,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.List;
 
 @WebServlet("/api/user/*")
 public class UserController extends AzServlet {
@@ -88,10 +90,11 @@ public class UserController extends AzServlet {
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             String userid = req.getParameter("username");
 
-            Result<User> userById = userService.getUserByName(userid);
+            Result<List<User>> userById = userService.getUserByName(userid);
             PrintWriter out = resp.getWriter();
             if (userById.isStatue()) {
-                out.println(userById.getObj());
+                Users users = new Users(userById.getObj());
+                out.println(users.simpleView());
             } else {
                 // TODO: impl here
                 out.println("no");
