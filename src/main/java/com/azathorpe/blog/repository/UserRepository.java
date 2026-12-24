@@ -16,14 +16,10 @@ public class UserRepository extends Repository<User, Integer> {
     }
 
     public List<User> findUserByUsername(String username) {
-        try {
-            // TODO: 这里可以实现? 找字段? 匹配?
-            return parseAll(executeQuery("SELECT * FROM " + getSchemaName() + " WHERE username = '" + username + "';"));
-//            return Optional.ofNullable(instance(executeQuery("SELECT * FROM " + getSchemaName() + " WHERE username = ?", username)));
-        } catch (SQLException | NoSuchMethodException | InvocationTargetException | InstantiationException |
-                 IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
+        return executeQuery(
+                "SELECT * FROM " + getSchemaName() + " WHERE username = ?",
+                this::parseAll,
+                username);
     }
 
     public List<Integer> addUserGetId(User user) {
