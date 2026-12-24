@@ -1,5 +1,6 @@
 package com.azathorpe.blog.utils;
 
+import com.alibaba.fastjson2.JSON;
 import com.azathorpe.blog.utils.anno.RoutePath;
 import com.azathorpe.blog.utils.anno.web.GET;
 import com.azathorpe.blog.utils.anno.web.POST;
@@ -9,6 +10,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
@@ -52,6 +54,14 @@ public abstract class AzServlet extends HttpServlet {
             route.invoke(req, resp);
         }else{
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+    }
+
+    public void writeJson(HttpServletResponse resp, Result<?> result){
+        try(PrintWriter out = resp.getWriter()){
+            out.println(JSON.toJSONString(result));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
