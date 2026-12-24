@@ -2,10 +2,14 @@ package com.azathorpe.blog.service;
 
 import com.azathorpe.blog.entity.User;
 import com.azathorpe.blog.entity.dto.UserDTO;
+import com.azathorpe.blog.entity.dto.UserLoginIn;
 import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.repository.UserRepository;
 import com.azathorpe.blog.utils.Result;
+import com.azathorpe.blog.utils.encrypt.PasswordEncrypt;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,9 +26,11 @@ public class UserService {
         return byId.map(Result::ok).orElseGet(Result::fail);
     }
 
-    public Result<User> getUserByName(String username) {
-        Optional<User> userByUsername = userRepository.findUserByUsername(username);
-        return userByUsername.map(Result::ok).orElseGet(Result::fail);
+    public Result<List<User>> getUserByName(String username) {
+        List<User> userByUsername = userRepository.findUserByUsername(username);
+        if (userByUsername.isEmpty())
+            return Result.fail(userByUsername, "User not found");
+        return Result.ok(userByUsername);
     }
 
     public Result<UserVO> registerUser(UserDTO user) {
@@ -45,8 +51,13 @@ public class UserService {
 
         // 查找
         for (User u : userByUsername)
-            if (PasswordEncrypt.decrypt(userLoginIn.getPassword(), u.getPassword()))
+            if (PasswordEncrypt.verify(userLoginIn.getPassword(), u.getPassword())) {
+                // 更新最后登录时间
+                u.setLastLoginIn(Timestamp.from(Instant.now()));
+                userRepository.update(u, u.getUserid());
+
                 return Result.ok(new UserVO(u));
+            }
         return Result.fail(null, "User not fount, please check username and password");
     }
 }
