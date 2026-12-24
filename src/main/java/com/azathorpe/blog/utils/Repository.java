@@ -149,6 +149,47 @@ public abstract class Repository<T, E> implements IRepository {
         }
     }
 
+    public List<Integer> addWithIds(T entity) {
+        String sql = "INSERT INTO " + getSchemaName() + " ";
+        // Column
+        // 遍历所有字段
+        StringBuilder column = new StringBuilder("(");
+        StringBuilder value = new StringBuilder("(");
+        List<Object> values = new ArrayList<>();
+
+        try {
+            Field[] df = entityClass.getDeclaredFields();
+            for (Field f : df) {
+                // 去掉Id行
+                if (f.getAnnotation(Id.class) != null)
+                    continue;
+                String fieldName = f.getName();
+                if (f.getAnnotation(Column.class) != null && !f.getAnnotation(Column.class).name().isEmpty())
+                    fieldName = f.getAnnotation(Column.class).name();
+                String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+                Method getterMethod = entityClass.getMethod(getterName);
+                Object val = getterMethod.invoke(entity);
+
+                column.append(fieldName).append(", ");
+                value.append("?").append(", ");
+                values.add(val);
+            }
+        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        column.replace(column.length() - 2, column.length() - 1, ")");
+        value.replace(value.length() - 2, value.length() - 1, ")");
+        sql += column + " VALUES " + value;
+
+        //exec
+        System.out.println(sql);
+        try {
+            return executeUpdateWithId(sql, values.toArray());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     /**
      * UPDATE [TABLE_NAME] SET FIELD = ? ... WHERE id = ?
      *
