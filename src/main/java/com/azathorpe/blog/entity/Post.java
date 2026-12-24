@@ -1,10 +1,12 @@
 package com.azathorpe.blog.entity;
 
+import com.azathorpe.blog.entity.dto.PostDTO;
 import com.azathorpe.blog.utils.anno.Column;
 import com.azathorpe.blog.utils.anno.Entity;
 import com.azathorpe.blog.utils.anno.Id;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 
 @Entity(schema = "post")
 public class Post extends FastParse<Post> {
@@ -23,6 +25,7 @@ public class Post extends FastParse<Post> {
 
     public Post() {
         super(Post.class);
+        setCreateAt();
     }
 
     public Post(Class<Post> entityClass, int id, int authorId, String title, String content, Timestamp createAt, Timestamp updateAt) {
@@ -33,6 +36,19 @@ public class Post extends FastParse<Post> {
         this.content = content;
         this.createAt = createAt;
         this.updateAt = updateAt;
+    }
+
+    public Post(PostDTO postDTO) {
+        super(Post.class);
+        this.title = postDTO.getTitle();
+        this.content = postDTO.getContent();
+
+        setCreateAt();
+    }
+
+    public void setCreateAt() {
+        // create time
+        this.createAt = Timestamp.from(Instant.now());
     }
 
     public int getId() {
