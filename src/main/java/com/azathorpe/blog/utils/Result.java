@@ -4,16 +4,16 @@ public class Result<T> {
     T obj;
     String msg;
     String comment;
-    boolean statue;
+    boolean status;
 
     public Result() {
     }
 
-    public Result(T obj, String msg, String comment, boolean statue) {
+    public Result(T obj, String msg, String comment, boolean status) {
         this.obj = obj;
         this.msg = msg;
         this.comment = comment;
-        this.statue = statue;
+        this.status = status;
     }
 
     public static <T> Result<T> ok() {
@@ -28,6 +28,10 @@ public class Result<T> {
         return new Result<T>(obj, msg, null, true);
     }
 
+    public static <T> Result<T> ok(String msg) {
+        return Result.ok(null, msg);
+    }
+
     public static <T> Result<T> fail() {
         return fail(null);
     }
@@ -38,6 +42,10 @@ public class Result<T> {
 
     public static <T> Result<T> fail(T obj, String msg) {
         return new Result<T>(obj, msg, null, false);
+    }
+
+    public static <T> Result<T> fail(String msg) {
+        return new Result<T>(null, msg, null, false);
     }
 
     public T getObj() {
@@ -64,11 +72,11 @@ public class Result<T> {
         this.comment = comment;
     }
 
-    public boolean isStatue() {
-        return statue;
+    public boolean isStatus() {
+        return status;
     }
 
-    public void setStatue(boolean statue) {
-        this.statue = statue;
+    public void setStatus(boolean status) {
+        this.status = status;
     }
 }
