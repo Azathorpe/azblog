@@ -34,8 +34,6 @@ public class UserController extends AzServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // FIXME: replace logback
-        System.out.println(req.getPathInfo());
         dispatch(req, resp, GET.class);
     }
 
