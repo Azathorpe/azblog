@@ -8,6 +8,7 @@ import com.azathorpe.blog.repository.UserRepository;
 import com.azathorpe.blog.utils.Result;
 import com.azathorpe.blog.utils.encrypt.PasswordEncrypt;
 
+import javax.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -42,6 +43,16 @@ public class UserService {
         return byId
                 .map(value -> Result.ok(new UserVO(value)))
                 .orElseGet(() -> Result.fail(null, "User Id not found, please contact admin, ErrorCode: US-RU"));
+    }
+
+    public Result<Void> checkCaptcha(String captcha, HttpServletRequest req) {
+        String realCaptcha = (String) req.getSession().getAttribute("captcha");
+        if (captcha == null || realCaptcha == null
+                || !captcha.equalsIgnoreCase(realCaptcha)) {
+            return Result.fail("验证码错误");
+        }
+        req.getSession().removeAttribute("captcha"); // 一次性使用
+        return Result.ok();
     }
 
     public Result<UserVO> login(UserLoginIn userLoginIn) {

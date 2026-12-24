@@ -7,6 +7,7 @@ import com.azathorpe.blog.entity.Userss;
 import com.azathorpe.blog.entity.dto.UserDTO;
 import com.azathorpe.blog.entity.dto.UserLoginIn;
 import com.azathorpe.blog.entity.vo.UserVO;
+import com.azathorpe.blog.service.CaptchaService;
 import com.azathorpe.blog.service.UserService;
 import com.azathorpe.blog.utils.AzServlet;
 import com.azathorpe.blog.utils.Result;
@@ -29,6 +30,7 @@ import java.util.List;
 public class UserController extends AzServlet {
 
     UserService userService = new UserService();
+    CaptchaService captchaService = new CaptchaService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -94,8 +96,13 @@ public class UserController extends AzServlet {
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             UserLoginIn userLoginIn = new UserLoginIn();
             userLoginIn.getFromWeb(req);
-            Result<UserVO> login = userService.login(userLoginIn);
-            writeJson(resp, login);
+
+            if (!userService.checkCaptcha(userLoginIn.getCaptcha(), req).isStatus())
+                writeJson(resp, Result.fail("验证码错误"));
+            else {
+                Result<UserVO> login = userService.login(userLoginIn);
+                writeJson(resp, login);
+            }
         }
     }
 
@@ -104,7 +111,7 @@ public class UserController extends AzServlet {
     class GenerateCaptcha implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-            captchaService.genCaptcha(resp);
+            captchaService.genCaptcha(req, resp);
         }
     }
 }
