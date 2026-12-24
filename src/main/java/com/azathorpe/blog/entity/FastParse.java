@@ -70,8 +70,8 @@ public abstract class FastParse<T> {
                     sb.append(indent(tab)).append("}<br/>");
                 } else {
                     String fieldName = field.getName();
-                    if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
-                        fieldName = field.getAnnotation(Column.class).name();
+//                    if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
+//                        fieldName = field.getAnnotation(Column.class).name();
                     String getterName = "get" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
                     Method getterMethod = entityClass.getMethod(getterName);
                     Object invoked = getterMethod.invoke(this);
