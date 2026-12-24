@@ -27,8 +27,14 @@ public class UserService {
         return userByUsername.map(Result::ok).orElseGet(Result::fail);
     }
 
-    public Result<UserVO> registerUser(UserDTO user){
+    public Result<UserVO> registerUser(UserDTO user) {
         //TODO: impl
-        return null;
+        List<Integer> integers = userRepository.addUserGetId(new User(user));
+        if (integers.isEmpty())
+            return Result.fail();
+        Optional<User> byId = userRepository.findById(integers.get(0));
+        return byId
+                .map(value -> Result.ok(new UserVO(value)))
+                .orElseGet(() -> Result.fail(null, "User Id not found, please contact admin, ErrorCode: US-RU"));
     }
 }
