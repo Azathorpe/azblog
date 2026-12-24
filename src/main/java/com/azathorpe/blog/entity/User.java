@@ -1,5 +1,6 @@
 package com.azathorpe.blog.entity;
 
+import com.azathorpe.blog.entity.dto.UserDTO;
 import com.azathorpe.blog.utils.anno.Column;
 import com.azathorpe.blog.utils.anno.Entity;
 import com.azathorpe.blog.utils.anno.Id;
@@ -9,12 +10,13 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.Timestamp;
+import java.time.Instant;
 
 @Entity(schema = "user")
 public class User extends FastParse<User> {
     @Id
     @Column(name = "userid")
-    long userid;
+    int userid;
     @Column
     String username;
     @Column
@@ -34,7 +36,7 @@ public class User extends FastParse<User> {
         super(User.class);
     }
 
-    public User(long userid, String username, String password, String email, String phone, int gender, Timestamp createTime, Timestamp lastLoginIn) {
+    public User(int userid, String username, String password, String email, String phone, int gender, Timestamp createTime, Timestamp lastLoginIn) {
         super(User.class);
         this.userid = userid;
         this.username = username;
@@ -44,6 +46,18 @@ public class User extends FastParse<User> {
         this.gender = gender;
         this.createTime = createTime;
         this.lastLoginIn = lastLoginIn;
+    }
+
+    public User(UserDTO user) {
+        super(User.class);
+        this.username = user.getUsername();
+        this.password = user.getPassword();
+        this.email = user.getEmail();
+        this.phone = user.getPhone();
+        this.gender = user.getGender();
+
+        // create time
+        this.createTime = Timestamp.from(Instant.now());
     }
 
 //    public String simpleView() {
@@ -57,11 +71,11 @@ public class User extends FastParse<User> {
 //                ", lastLoginIn=" + lastLoginIn;
 //    }
 
-    public long getUserid() {
+    public int getUserid() {
         return userid;
     }
 
-    public void setUserid(long userid) {
+    public void setUserid(int userid) {
         this.userid = userid;
     }
 
