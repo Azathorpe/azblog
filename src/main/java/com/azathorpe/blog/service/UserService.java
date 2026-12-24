@@ -45,17 +45,16 @@ public class UserService {
                 .orElseGet(() -> Result.fail(null, "User Id not found, please contact admin, ErrorCode: US-RU"));
     }
 
-    public Result<Void> checkCaptcha(String captcha, HttpServletRequest req) {
+    public Result<UserVO> login(UserLoginIn userLoginIn, HttpServletRequest req) {
+        // Captcha...
         String realCaptcha = (String) req.getSession().getAttribute("captcha");
-        if (captcha == null || realCaptcha == null
-                || !captcha.equalsIgnoreCase(realCaptcha)) {
+        if (userLoginIn.getCaptcha() == null || realCaptcha == null
+                || !userLoginIn.getCaptcha().equalsIgnoreCase(realCaptcha)) {
             return Result.fail("验证码错误");
         }
         req.getSession().removeAttribute("captcha"); // 一次性使用
-        return Result.ok();
-    }
 
-    public Result<UserVO> login(UserLoginIn userLoginIn) {
+        // Login
         List<User> userByUsername = userRepository.findUserByUsername(userLoginIn.getUsername());
         if (userByUsername.isEmpty())
             return Result.fail(null, "User not found, please contact admin, ErrorCode: US-login");

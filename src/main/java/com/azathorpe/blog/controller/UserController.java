@@ -97,12 +97,8 @@ public class UserController extends AzServlet {
             UserLoginIn userLoginIn = new UserLoginIn();
             userLoginIn.getFromWeb(req);
 
-            if (!userService.checkCaptcha(userLoginIn.getCaptcha(), req).isStatus())
-                writeJson(resp, Result.fail("验证码错误"));
-            else {
-                Result<UserVO> login = userService.login(userLoginIn);
-                writeJson(resp, login);
-            }
+            Result<UserVO> login = userService.login(userLoginIn, req);
+            writeJson(resp, login);
         }
     }
 
