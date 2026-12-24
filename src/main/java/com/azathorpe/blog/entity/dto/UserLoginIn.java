@@ -5,15 +5,25 @@ import com.azathorpe.blog.entity.FastParse;
 public class UserLoginIn extends FastParse<UserLoginIn> {
     String username;
     String password;
+    String captcha;
 
     public UserLoginIn() {
         super(UserLoginIn.class);
     }
 
-    public UserLoginIn(String username, String password) {
+    public UserLoginIn(String username, String password, String captcha) {
         super(UserLoginIn.class);
         this.username = username;
         this.password = password;
+        this.captcha = captcha;
+    }
+
+    public String getCaptcha() {
+        return captcha;
+    }
+
+    public void setCaptcha(String captcha) {
+        this.captcha = captcha;
     }
 
     public String getUsername() {
