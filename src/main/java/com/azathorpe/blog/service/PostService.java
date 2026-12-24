@@ -16,4 +16,8 @@ public class PostService {
     public Result<List<Post>> getPostByAuthorId(int authorId) {
         return Result.ok(postRepository.getAllPostsByAuthorId(authorId));
     }
+
+    public Result<Void> sendPost(){
+
+    }
 }
