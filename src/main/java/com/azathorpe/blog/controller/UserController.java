@@ -98,6 +98,9 @@ public class UserController extends AzServlet {
             userLoginIn.getFromWeb(req);
 
             Result<UserVO> login = userService.login(userLoginIn, req);
+            // 更改登录凭证
+            if (login.isStatus())
+                userService.setLoginIdent(req, login.getObj().getUserId());
             writeJson(resp, login);
         }
     }

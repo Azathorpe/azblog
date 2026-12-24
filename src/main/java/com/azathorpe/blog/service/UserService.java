@@ -16,6 +16,8 @@ import java.util.Optional;
 
 public class UserService {
 
+    public static final String LOGIN_USER_IDENT = "loginUserIdent";
+
     UserRepository userRepository = new UserRepository();
 
     public List<User> getAllUser() {
@@ -69,5 +71,13 @@ public class UserService {
                 return Result.ok(new UserVO(u));
             }
         return Result.fail(null, "User not fount, please check username and password");
+    }
+
+    public void setLoginIdent(HttpServletRequest req, int userid) {
+        req.getSession().setAttribute(LOGIN_USER_IDENT, userid);
+    }
+
+    public void logout(HttpServletRequest req) {
+        req.getSession().invalidate();
     }
 }
