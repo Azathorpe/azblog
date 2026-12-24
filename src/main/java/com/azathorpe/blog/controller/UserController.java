@@ -120,4 +120,25 @@ public class UserController extends AzServlet {
         }
     }
 
+    @POST
+    @RoutePath(path = "/login")
+    class LoginUser implements Route {
+        @Override
+        public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            UserLoginIn userLoginIn = new UserLoginIn();
+            userLoginIn.getFromWeb(req);
+
+            Result<UserVO> login = userService.login(userLoginIn);
+
+            PrintWriter out = resp.getWriter();
+
+            if (login.isStatue()) {
+                out.println(login.getObj().simpleView());
+            } else {
+                out.println(login.getMsg());
+            }
+
+            out.close();
+        }
+    }
 }
