@@ -31,6 +31,17 @@ public class UserVO extends FastParse<UserVO> {
         this.lastLoginIn = lastLoginIn;
     }
 
+    public UserVO(User user) {
+        super(UserVO.class);
+        this.userId = user.getUserid();
+        this.username = user.getUsername();
+        this.email = user.getEmail();
+        this.phone = user.getPhone();
+        this.gender = user.getGender();
+        this.createTime = user.getCreateTime();
+        this.lastLoginIn = user.getLastLoginIn();
+    }
+
     public int getUserId() {
         return userId;
     }
