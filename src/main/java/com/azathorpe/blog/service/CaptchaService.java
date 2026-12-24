@@ -1,0 +1,79 @@
+package com.azathorpe.blog.service;
+
+import javax.imageio.ImageIO;
+import javax.servlet.ServletException;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.awt.*;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.Random;
+
+public class CaptchaService {
+    String text = "1234567890qwertyuiopasdfghjklzxcvbnm";
+    int codeLen = 10;
+    Font codeFont = new Font("Arial", Font.BOLD, 64);
+    Random rand = new Random();
+    int noiseCnt = rand.nextInt() % 10 + codeFont.getSize() / 8;
+
+    public void genCaptcha(HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("image/png");
+        resp.setHeader("Cache-Control", "no-cache");
+
+        int width = codeLen * codeFont.getSize(), height = codeFont.getSize() * 2;
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = (Graphics2D) image.getGraphics();
+
+        try {
+            String curCode = genCode(codeLen);
+            g2d.setFont(codeFont);
+
+            int offset = 0;
+            for (char c : curCode.toCharArray()) {
+                // 上下偏移
+                int UDoff = rand.nextInt(codeFont.getSize() / 2) - codeFont.getSize() / 3;
+                // 颜色
+                Color randomColor = new Color(rand.nextInt(255), rand.nextInt(255), rand.nextInt(255));
+                g2d.setColor(randomColor);
+                // 旋转
+                AffineTransform old = g2d.getTransform();
+                g2d.rotate(Math.toRadians(rand.nextInt(10)));
+                g2d.drawString(String.valueOf(c), offset * codeFont.getSize(), codeFont.getSize() + UDoff);
+                offset++;
+
+                // 噪声
+                for (int i = 0; i < noiseCnt; i++) {
+                    g2d.fillRect(rand.nextInt() % width, rand.nextInt() % height, rand.nextInt() % 10, rand.nextInt() % 10);
+                }
+
+                // Line
+                int centerX = width / 2, centerY = height / 2;
+                for (int i = 0; i < noiseCnt; i++) {
+                    int randX = rand.nextInt() % centerX, randY = rand.nextInt() % centerY;
+                    g2d.drawLine(randX, randY, randX + rand.nextInt() % 100, randY + rand.nextInt() % 100);
+                }
+
+                g2d.setTransform(old);
+            }
+
+
+        } finally {
+            g2d.dispose();
+
+            ServletOutputStream outputStream = resp.getOutputStream();
+            ImageIO.write(image, "png", outputStream);
+            outputStream.flush();
+        }
+    }
+
+    private String genCode(int len) {
+        StringBuilder sb = new StringBuilder();
+        Random rand = new Random();
+        for (int i = 0; i < len; i++)
+            sb.append(text.charAt(rand.nextInt(text.length())));
+
+        return sb.toString();
+    }
+}

@@ -98,4 +98,13 @@ public class UserController extends AzServlet {
             writeJson(resp, login);
         }
     }
+
+    @GET
+    @RoutePath(path = "/captcha")
+    class GenerateCaptcha implements Route {
+        @Override
+        public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            captchaService.genCaptcha(resp);
+        }
+    }
 }
