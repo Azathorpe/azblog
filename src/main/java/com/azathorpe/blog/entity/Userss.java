@@ -3,6 +3,8 @@ package com.azathorpe.blog.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+@Deprecated
+// 这个纯拿来玩的 别用嗷
 public class Userss extends FastParse<Userss> {
 
     List<Users> users = new ArrayList<>();
