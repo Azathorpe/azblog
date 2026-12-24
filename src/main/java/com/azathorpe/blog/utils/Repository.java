@@ -249,6 +249,28 @@ public abstract class Repository<T, E> implements IRepository {
         return id;
     }
 
+    public List<Integer> executeUpdateWithId(String sql, Object... parma) throws SQLException {
+        Connection conn = createConnection();
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        for (int i = 0; i < parma.length; i++) {
+            ps.setObject(i + 1, parma[i]);
+        }
+        int affected = ps.executeUpdate();
+
+        List<Integer> ids = new ArrayList<>();
+        if (affected > 0) {
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    ids.add(rs.getInt(1));
+                }
+            }
+        }
+
+        ps.close();
+        conn.close();
+        return ids;
+    }
+
     @Override
     public ResultSet executeQuery(String sql, Object... parma) throws SQLException {
         Connection conn = createConnection();
