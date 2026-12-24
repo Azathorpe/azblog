@@ -13,21 +13,30 @@ import java.util.Random;
 
 public class CaptchaService {
     String text = "1234567890qwertyuiopasdfghjklzxcvbnm";
-    int codeLen = 10;
+    int codeLen = 6;
     Font codeFont = new Font("Arial", Font.BOLD, 64);
     Random rand = new Random();
     int noiseCnt = rand.nextInt() % 10 + codeFont.getSize() / 8;
 
-    public void genCaptcha(HttpServletResponse resp) throws ServletException, IOException {
+    public void genCaptcha(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("image/png");
         resp.setHeader("Cache-Control", "no-cache");
 
+        // 使用前端发过来的时间戳 作为随机种子
+        // FIXME: 可能有BUG 注意bro
+        try {
+            if (req.getParameter("t") != null)
+                rand.setSeed(Long.parseLong(req.getParameter("t")));
+        } catch (NumberFormatException e) {
+            System.out.println(e.getMessage());
+        }
         int width = codeLen * codeFont.getSize(), height = codeFont.getSize() * 2;
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = (Graphics2D) image.getGraphics();
 
+        String curCode = genCode(codeLen);
+
         try {
-            String curCode = genCode(codeLen);
             g2d.setFont(codeFont);
 
             int offset = 0;
@@ -65,6 +74,9 @@ public class CaptchaService {
             ServletOutputStream outputStream = resp.getOutputStream();
             ImageIO.write(image, "png", outputStream);
             outputStream.flush();
+
+            // 把正确验证码放到Session里面
+            req.getSession().setAttribute("captcha", curCode);
         }
     }
 
