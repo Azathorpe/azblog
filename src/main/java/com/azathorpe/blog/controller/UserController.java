@@ -2,6 +2,7 @@ package com.azathorpe.blog.controller;
 
 import com.azathorpe.blog.entity.User;
 import com.azathorpe.blog.entity.Users;
+import com.azathorpe.blog.entity.Userss;
 import com.azathorpe.blog.entity.dto.UserDTO;
 import com.azathorpe.blog.entity.vo.UserVO;
 import com.azathorpe.blog.service.UserService;
@@ -19,6 +20,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.ArrayList;
 
 @WebServlet("/api/user/*")
 public class UserController extends AzServlet {
@@ -44,7 +46,15 @@ public class UserController extends AzServlet {
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter out = resp.getWriter();
             Users users = new Users(userService.getAllUser());
-            out.print(users.simpleView());
+            Userss tempuss = new Userss();
+            ArrayList<Users> usersList = new ArrayList<>();
+            usersList.add(users);
+            usersList.add(users);
+            usersList.add(users);
+            usersList.add(users);
+
+            tempuss.setUsers(usersList);
+            out.print(tempuss.simpleView());
             out.close();
         }
     }
@@ -95,10 +105,8 @@ public class UserController extends AzServlet {
     class RegisterUser implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-            // FIXME?  如果这里可以一键解析就好了 :(
+            // FIXUPME?  如果这里可以一键解析就好了 :(
             // 提交: 83f91cf2 尝试实现了这个部分
-
-            //FIXME:
             UserDTO fromWeb = new UserDTO();
             fromWeb.getFromWeb(req);
             PrintWriter out = resp.getWriter();
