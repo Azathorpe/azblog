@@ -1,5 +1,6 @@
 package com.azathorpe.blog.controller;
 
+import com.azathorpe.blog.entity.dto.PostDTO;
 import com.azathorpe.blog.service.PostService;
 import com.azathorpe.blog.utils.AzServlet;
 import com.azathorpe.blog.utils.Route;
@@ -51,7 +52,9 @@ public class PostController extends AzServlet {
     class SendPost implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
+            PostDTO postDTO = new PostDTO();
+            postDTO.getFromWeb(req);
+            writeJson(resp, postService.sendPost(req, postDTO));
         }
     }
 }
