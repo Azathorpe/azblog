@@ -12,8 +12,6 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.List;
 
 @WebServlet("/api/post/*")
 public class PostController extends AzServlet {
@@ -35,13 +33,7 @@ public class PostController extends AzServlet {
     class GetPosts implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-            PrintWriter out = resp.getWriter();
-
-            List<com.azathorpe.blog.entity.Post> allPosts = postService.getAllPosts();
-            for (com.azathorpe.blog.entity.Post p : allPosts)
-                out.println(p.simpleView());
-
-            out.close();
+            writeJson(resp, postService.getAllPosts());
         }
     }
 
@@ -50,18 +42,13 @@ public class PostController extends AzServlet {
     class GetPostById implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-            PrintWriter out = resp.getWriter();
-
-            postService.getPostByAuthorId(Integer.parseInt(req.getParameter("authorId")))
-                    .forEach(post -> out.println(post.simpleView()));
-
-            out.close();
+            writeJson(resp, postService.getPostByAuthorId(Integer.parseInt(req.getParameter("authorId"))));
         }
     }
 
     @POST
-    @RoutePath(path = "/post")
-    class Post implements Route {
+    @RoutePath(path = "/sendpost")
+    class SendPost implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
