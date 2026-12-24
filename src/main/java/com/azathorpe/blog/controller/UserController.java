@@ -107,10 +107,15 @@ public class UserController extends AzServlet {
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             // FIXUPME?  如果这里可以一键解析就好了 :(
             // 提交: 83f91cf2 尝试实现了这个部分
-            UserDTO fromWeb = new UserDTO();
-            fromWeb.getFromWeb(req);
+            UserDTO userDTO = new UserDTO();
+            userDTO.getFromWeb(req);
+            Result<UserVO> userVOResult = userService.registerUser(userDTO);
+
             PrintWriter out = resp.getWriter();
-            out.println(fromWeb.simpleView());
+            if (userVOResult.isStatue()) {
+                out.println(userVOResult.getObj().simpleView());
+            } else
+                out.println(userVOResult.getMsg());
             out.close();
         }
     }
