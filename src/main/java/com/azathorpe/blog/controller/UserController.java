@@ -93,8 +93,9 @@ public class UserController extends AzServlet {
             Result<List<User>> userById = userService.getUserByName(userid);
             PrintWriter out = resp.getWriter();
             if (userById.isStatue()) {
-                Users users = new Users(userById.getObj());
-                out.println(users.simpleView());
+                userById.getObj().stream().map(UserVO::new).forEach(e -> out.println(e.simpleView()));
+//                Users users = new Users(userById.getObj());
+//                out.println(users.simpleView());
             } else {
                 // TODO: impl here
                 out.println("no");
