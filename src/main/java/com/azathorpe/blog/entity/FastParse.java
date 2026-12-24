@@ -56,7 +56,7 @@ public abstract class FastParse<T> {
                     // 如果是数组之类的?
                     // 那就-r 递归调用?
                     Object value = field.get(this);
-                    sb.append(field.getName()).append(" = {<br/>");
+                    sb.append(indent(tab)).append(field.getName()).append(" = {<br/>");
                     if (value instanceof List<?>) {
                         for (Object o : (List<?>) value) {
                             sb.append(indent(tab));
@@ -67,7 +67,7 @@ public abstract class FastParse<T> {
                             }
                         }
                     }
-                    sb.append("}<br/>");
+                    sb.append(indent(tab)).append("}<br/>");
                 } else {
                     String fieldName = field.getName();
                     if (field.getAnnotation(Column.class) != null && !field.getAnnotation(Column.class).name().isEmpty())
