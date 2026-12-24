@@ -1,10 +1,12 @@
 package com.azathorpe.blog.entity;
 
 import com.azathorpe.blog.utils.anno.Column;
+import com.azathorpe.blog.utils.anno.Entity;
 import com.azathorpe.blog.utils.anno.Id;
 
-import java.security.Timestamp;
+import java.sql.Timestamp;
 
+@Entity(schema = "post")
 public class Post extends FastParse<Post> {
     @Id
     int id;
