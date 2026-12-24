@@ -1,6 +1,5 @@
 package com.azathorpe.blog.controller;
 
-import com.azathorpe.blog.entity.Post;
 import com.azathorpe.blog.service.PostService;
 import com.azathorpe.blog.utils.AzServlet;
 import com.azathorpe.blog.utils.Route;
@@ -33,13 +32,13 @@ public class PostController extends AzServlet {
 
     @GET
     @RoutePath(path = "/getPosts")
-    class getPosts implements Route {
+    class GetPosts implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter out = resp.getWriter();
 
-            List<Post> allPosts = postService.getAllPosts();
-            for (Post p : allPosts)
+            List<com.azathorpe.blog.entity.Post> allPosts = postService.getAllPosts();
+            for (com.azathorpe.blog.entity.Post p : allPosts)
                 out.println(p.simpleView());
 
             out.close();
@@ -48,7 +47,7 @@ public class PostController extends AzServlet {
 
     @GET
     @RoutePath(path = "/getPostByAuthorId")
-    class getPostById implements Route {
+    class GetPostById implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter out = resp.getWriter();
@@ -62,7 +61,7 @@ public class PostController extends AzServlet {
 
     @POST
     @RoutePath(path = "/post")
-    class post implements Route {
+    class Post implements Route {
         @Override
         public void invoke(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
