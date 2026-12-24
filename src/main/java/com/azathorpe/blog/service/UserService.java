@@ -23,7 +23,7 @@ public class UserService {
 
     public Result<User> getUserById(int id) {
         Optional<User> byId = userRepository.findById(id);
-        return byId.map(Result::ok).orElseGet(Result::fail);
+        return byId.map(Result::ok).orElseGet(() -> Result.fail("user not found"));
     }
 
     public Result<List<User>> getUserByName(String username) {
