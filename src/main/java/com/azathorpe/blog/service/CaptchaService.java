@@ -14,7 +14,7 @@ import java.util.Random;
 public class CaptchaService {
     String text = "1234567890qwertyuiopasdfghjklzxcvbnm";
     int codeLen = 6;
-    Font codeFont = new Font("Arial", Font.BOLD, 64);
+    Font codeFont = new Font("SANS_SERIF", Font.BOLD, 64);
     Random rand = new Random();
     int noiseCnt = rand.nextInt() % 10 + codeFont.getSize() / 8;
 
@@ -71,10 +71,10 @@ public class CaptchaService {
         } finally {
             g2d.dispose();
 
-            ServletOutputStream outputStream = resp.getOutputStream();
-            ImageIO.write(image, "png", outputStream);
-            outputStream.flush();
-
+            try (ServletOutputStream out = resp.getOutputStream()) {
+                ImageIO.write(image, "png", out);
+                out.flush();
+            }
             // 把正确验证码放到Session里面
             req.getSession().setAttribute("captcha", curCode);
         }
@@ -83,8 +83,15 @@ public class CaptchaService {
     private String genCode(int len) {
         StringBuilder sb = new StringBuilder();
         Random rand = new Random();
-        for (int i = 0; i < len; i++)
-            sb.append(text.charAt(rand.nextInt(text.length())));
+        for (int i = 0; i < len; i++) {
+            char c = text.charAt(rand.nextInt(text.length()));
+            if (c >= 'a' && c <= 'z') {
+                // 如果是字母 随机大写
+                if (rand.nextFloat() <= 0.3f)
+                    c = (char) (c - ('a' - 'A'));
+            }
+            sb.append(c);
+        }
 
         return sb.toString();
     }
