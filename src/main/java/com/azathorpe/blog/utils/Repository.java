@@ -3,6 +3,7 @@ package com.azathorpe.blog.utils;
 import com.azathorpe.blog.utils.anno.Column;
 import com.azathorpe.blog.utils.anno.Entity;
 import com.azathorpe.blog.utils.anno.Id;
+import com.azathorpe.blog.utils.anno.func.ResultSetHandler;
 import com.azathorpe.blog.utils.exception.EntityIdNotExistException;
 
 import java.io.*;
@@ -50,11 +51,7 @@ public abstract class Repository<T, E> implements IRepository {
      * @return All
      */
     public List<T> findAll() {
-        try (ResultSet resultSet = executeQuery("SELECT * FROM " + getSchemaName())) {
-            return parseAll(resultSet);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return executeQuery("SELECT * FROM " + getSchemaName(), this::parseAll);
     }
 
     /**
@@ -78,14 +75,11 @@ public abstract class Repository<T, E> implements IRepository {
      * @return T
      */
     public Optional<T> findById(E id) {
-        Field idType = getId();
-        try (ResultSet resultSet = executeQuery(
-                "SELECT * FROM " + getSchemaName() + " WHERE " + idType.getName() + " = ?", id
-        )) {
-            return Optional.ofNullable(instance(resultSet));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return executeQuery(
+                "SELECT * FROM " + getSchemaName() + " WHERE " + getId().getName() + " = ?",
+                (rs) -> Optional.ofNullable(instance(rs)),
+                id
+        );
     }
 
     // DEL?
@@ -322,6 +316,22 @@ public abstract class Repository<T, E> implements IRepository {
     }
 
     @Override
+    public <R> R executeQuery(String sql, ResultSetHandler<R> handler, Object... parma) {
+        try (Connection conn = createConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < parma.length; i++)
+                ps.setObject(i + 1, parma[i]);
+            try (ResultSet rs = ps.executeQuery()) {
+                return handler.accept(rs);
+            }
+        } catch (SQLException | InvocationTargetException | NoSuchMethodException | InstantiationException |
+                 IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    @Deprecated
     public ResultSet executeQuery(String sql, Object... parma) throws SQLException {
         Connection conn = createConnection();
         PreparedStatement ps = conn.prepareStatement(sql);
